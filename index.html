@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FixNow MVP</title>
+
+<style>
+/* ==========================
+   🎨 ESTILOS GERAIS (MOBILE FIRST)
+========================== */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+}
+
+/* Centralização no desktop */
+.app {
+    max-width: 430px;
+    margin: auto;
+    background: #fff;
+    min-height: 100vh;
+    padding: 15px;
+}
+
+/* ==========================
+   📊 DASHBOARD
+========================== */
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.card {
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    background: #ddd;
+    font-size: 12px;
+}
+
+/* Estados dinâmicos */
+.card.success { background: #4CAF50; color: white; }
+.card.fail { background: #f44336; color: white; }
+
+/* ==========================
+   📝 FORMULÁRIO
+========================== */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+input, select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #1E5EFF;
+    color: white;
+    font-weight: bold;
+}
+
+/* ==========================
+   📋 HISTÓRICO
+========================== */
+.lista {
+    margin-top: 20px;
+}
+
+.item {
+    background: #fafafa;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item small {
+    display: block;
+    color: gray;
+}
+
+.delete {
+    cursor: pointer;
+    color: red;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h2>📱 FixNow MVP</h2>
+
+<!-- ==========================
+     📊 DASHBOARD
+========================== -->
+<div class="dashboard">
+    <div id="cliente" class="card">Cliente</div>
+    <div id="prestador" class="card">Prestador</div>
+    <div id="contato" class="card">Contato</div>
+</div>
+
+<!-- ==========================
+     📝 FORMULÁRIO GERENCIAL
+========================== -->
+<form id="form">
+    <input type="text" id="desc" placeholder="Descrição do serviço" required>
+    <input type="number" id="valor" placeholder="Valor (R$)" required>
+    
+    <select id="categoria">
+        <option>Eletricista</option>
+        <option>Encanador</option>
+        <option>TI</option>
+    </select>
+
+    <select id="status">
+        <option value="agendado">Agendado</option>
+        <option value="concluido">Concluído</option>
+        <option value="cancelado">Cancelado</option>
+    </select>
+
+    <button type="submit">Salvar</button>
+</form>
+
+<!-- ==========================
+     📋 HISTÓRICO
+========================== -->
+<div class="lista" id="lista"></div>
+
+</div>
+
+<script>
+/* ==========================
+   💾 LOCAL STORAGE
+========================== */
+let dados = JSON.parse(localStorage.getItem("fixnow")) || [];
+
+/* ==========================
+   📅 FORMATAR DATA
+========================== */
+function formatarData() {
+    const d = new Date();
+    return d.toLocaleDateString("pt-BR");
+}
+
+/* ==========================
+   📊 ATUALIZAR DASHBOARD
+========================== */
+function atualizarDashboard(status) {
+    const cliente = document.getElementById("cliente");
+
+    cliente.classList.remove("success", "fail");
+
+    if (status === "concluido") {
+        cliente.classList.add("success");
+    } else if (status === "cancelado") {
+        cliente.classList.add("fail");
+    }
+}
+
+/* ==========================
+   📋 RENDER LISTA
+========================== */
+function render() {
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    dados.forEach((item, index) => {
+        lista.innerHTML += `
+        <div class="item">
+            <div>
+                <strong>${item.desc}</strong>
+                <small>${item.categoria} | R$ ${item.valor}</small>
+                <small>${item.data} - ${item.status}</small>
+            </div>
+            <div class="delete" onclick="remover(${index})">X</div>
+        </div>
+        `;
+    });
+}
+
+/* ==========================
+   ➕ ADICIONAR ITEM
+========================== */
+document.getElementById("form").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const novo = {
+        desc: desc.value,
+        valor: valor.value,
+        categoria: categoria.value,
+        status: status.value,
+        data: formatarData()
+    };
+
+    dados.push(novo);
+    localStorage.setItem("fixnow", JSON.stringify(dados));
+
+    atualizarDashboard(novo.status);
+    render();
+
+    this.reset();
+});
+
+/* ==========================
+   ❌ REMOVER ITEM
+========================== */
+function remover(index){
+    dados.splice(index, 1);
+    localStorage.setItem("fixnow", JSON.stringify(dados));
+    render();
+}
+
+/* Inicialização */
+render();
+</script>
+
+</body>
+</html>
